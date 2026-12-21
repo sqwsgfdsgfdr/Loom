@@ -6,10 +6,10 @@
 
 ## 1. 当前进度快照
 
-* **当前阶段**：`Phase 0 — 项目脚手架与开发环境打通`
-* **当前待执行任务**：`T0.2 前后端联调打通（Health Check + Vite Proxy）`
-* **当前分支**：`master` / 初始提交 `7292b77`（`T0.1` 骨架文件已就绪待提交）
-* **最近一次验证结果**：`T0.1` 全部通过（`go run ./cmd/loom`、`go build ./...`、`pnpm.cmd run build` 均成功）
+* **当前阶段**：`Phase 1 — 项目管理与 Git Worktree 隔离引擎`
+* **当前待执行任务**：`T1.1 SQLite 数据库层与自动建表迁移`
+* **当前分支**：`master`（`T0.2` 代码已验收通过，建议先提交一次 Git）
+* **最近一次验证结果**：`T0.2` 全部通过（`go build ./...`、`pnpm.cmd run build`、`/api/health` 实际 HTTP 响应均验证通过）
 
 ---
 
@@ -18,16 +18,17 @@
 * [x] 确定项目方向：基于 **Go + Vue 3** 的轻量级多 Agent 开发环境 **Loom（Mini-ADE）**，主打 Worktree 隔离 + Web 多终端 PTY + Diff 审查 + 跨 AI 无缝 Handoff。
 * [x] 生成规范文档 `docs/SPEC.md`、`docs/TASKS.md`、`docs/HANDOFF.md`。
 * [x] 完成 `T0.1`：建立 `.gitignore`、`backend/`（Go 1.27.3, `module loom`）与 `frontend/`（Vue 3.5 + Vite 8 + TS 6 + Pinia 4 + Tailwind CSS v4）。
+* [x] 完成 `T0.2`：实现 Go 原生 HTTP 服务（`127.0.0.1:7788`、统一 JSON 信封、日志中间件、`signal.NotifyContext` 优雅关闭）与 Vue Vite Proxy + 强类型 `fetch` 封装联调。
 
 ---
 
 ## 3. 下一步精确行动
 
-1. 执行 **`T0.2`**：
-   * 后端新增 `internal/server/response.go`（统一 `data` / `error` JSON 响应工具）与 `internal/server/server.go`（挂载 `GET /api/health` 与请求日志中间件）；
-   * 修改 `backend/cmd/loom/main.go` 启动 `127.0.0.1:7788` 并通过 `signal.NotifyContext` 实现优雅关闭；
-   * 前端在 `frontend/vite.config.ts` 配置 `/api` 和 `/ws` 代理；新增 `src/types/api.ts`、`src/api/client.ts`，在 `App.vue` 调用 `/api/health` 展示连接状态。
-2. 随后进入 **`Phase 1 / T1.1`**：接入纯 Go SQLite（`modernc.org/sqlite`）建表迁移。
+1. 执行 **`T1.1`（SQLite 数据库层与自动建表迁移）**：
+   * 先与用户对齐技术方案（纯 Go `modernc.org/sqlite`、WAL 模式、外键约束、连接池设置 `MaxOpenConns(1)` 防 `SQLITE_BUSY`、Schema 迁移策略与数据库 ER 图）；
+   * 用户确认后，由 AI 引入依赖、实现 `backend/internal/db` 并编写可重复建表单元测试；
+   * 复盘核心知识点并更新文档，同时按需沉淀 `ADR-001`（零 CGO 工具链选择）。
+2. 随后进入 **`T1.2`**：`internal/git` 基础命令封装（Worktree 创建/列出/删除 + 临时仓库自动化测试）。
 
 ---
 
@@ -39,7 +40,7 @@
 * **代码风格约定**：
   * 变量与函数使用标准英文，复杂逻辑用简体中文写注释；
   * TypeScript 严禁使用 `any` 和 `@ts-ignore`；另外当前 `tsconfig.app.json` 开启了 `erasableSyntaxOnly: true`（TS 6 规范），**禁止使用 TS `enum`**，统一用字符串字面量联合类型（`type Status = 'active' | 'merged'`）；
-  * 教学式推进：手把手带写模式，每一步先讲清设计思路和关键知识点，由用户亲手编写并验证，AI 负责 Review 和同步进度文档。
+  * **协作与学习模式（已更新）**：**AI 主导代码实现 + 用户主导技术理解与架构决策**。每个重要任务按「1. 方案对比 + 图/伪代码 + A/B/C 分级对齐 → 2. AI 落地代码与测试 → 3. 架构复盘 + 核心代码导读 + 思考题 → 4. 按需沉淀 `ARCHITECTURE.md` / `decisions/ADR-*.md` / `learning/*.md`」推进。
 
 ---
 

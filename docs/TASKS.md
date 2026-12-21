@@ -11,7 +11,7 @@
   - **学习重点**：Go Module 规范、标准项目布局（`cmd/` 与 `internal/`）。
   - **验收标准**：`git status` 干净；`backend/` 可执行 `go build ./...`；`frontend/` 可执行 `pnpm.cmd run dev`。
 
-- [ ] **T0.2 前后端联调打通（Health Check + Vite Proxy）**
+- [x] **T0.2 前后端联调打通（Health Check + Vite Proxy）**
   - **目标**：Go 实现 `GET /api/health` 并监听 `127.0.0.1:7788`（带优雅关闭 `signal.NotifyContext` 与统一 JSON 响应工具）；Vue 配置 Vite 代理并在页面展示后端连接状态与版本号。
   - **学习重点**：Go `net/http` 路由、Graceful Shutdown、JSON 序列化、结构体标签。
   - **验收标准**：启动前后端后，打开前端页面能看到绿色“已连接后端”状态及 Go 返回的 JSON 数据。
@@ -30,9 +30,9 @@
   - **学习重点**：`os/exec.CommandContext`、超时控制、Windows 路径规范化（`filepath.Clean`）、错误输出捕获。
   - **验收标准**：通过 `go test ./internal/git/...` 在临时目录自动创建测试 Git 仓库，完成 Worktree 创建、列出与删除全流程测试。
 
-- [ ] **T1.3 Project 与 Workspace 后端 REST API**
-  - **目标**：实现 `internal/store` 与 `internal/server` 对应接口：项目的增删查、Workspace 的增删查（新建 Workspace 时自动在磁盘创建独立 `git worktree` 并写库；删除时清理 worktree，处理失败回滚）。
-  - **学习重点**：分层架构（Handler -> Store / Git Service）、错误码统一处理、资源一致性清理。
+- [ ] **T1.3 Project 与 Workspace 编排及后端 REST API**
+  - **目标**：实现 `internal/store`、跨资源编排层与 `internal/server` 对应接口：项目的增删查、Workspace 的增删查（新建 Workspace 时先创建磁盘 `git worktree` 再写库，写库失败时补偿清理目录；删除时安全清理 worktree 与记录）。
+  - **学习重点**：分层架构（Handler -> Service/编排 -> Store & Git）、跨系统一致性与失败补偿回滚、错误码统一处理。
   - **验收标准**：通过 `curl` 或测试脚本能成功导入一个真实本地 Git 仓库，创建/删除 Worktree，且磁盘上实际出现和消失对应的 worktree 目录与分支。
 
 - [ ] **T1.4 Vue 左侧边栏：项目与 Worktree 任务管理 UI**
@@ -52,9 +52,9 @@
   - **学习重点**：Go 并发精华（Goroutine、Channel、Mutex、广播模式、优雅防泄露）。
   - **验收标准**：编写单元测试启动 `cmd.exe` 或 `powershell.exe`，写入命令并验证能从订阅 Channel 与 RingBuffer 读到输出，关闭后进程干净退出无残留。
 
-- [ ] **T2.2 Agent 预设配置与 Session REST + WebSocket 接口**
-  - **目标**：实现 `GET /api/presets`（内置 PowerShell/Shell、Claude Code、Codex、Gemini CLI、自定义命令）、`POST/GET/DELETE` Session 接口，以及 `GET /ws/sessions/{id}` WebSocket 升级处理器（支持回放、实时输入输出、Resize 与退出通知）。
-  - **学习重点**：`gorilla/websocket` 读写分离协程、Ping/Pong 心跳、连接断开清理订阅者。
+- [ ] **T2.2 Agent 预设配置、启动对账与 Session REST + WebSocket 接口**
+  - **目标**：实现 `GET /api/presets`（内置 PowerShell/Shell、Claude Code、Codex、Gemini CLI、自定义命令）、后端启动时的孤儿会话对账（将崩溃残留的 `running` 状态修正为 `exited`）、`POST/GET/DELETE` Session 接口，以及带严格 `CheckOrigin` 安全校验的 `GET /ws/sessions/{id}` WebSocket 处理器（支持回放、实时输入输出、Resize 与退出通知）。
+  - **学习重点**：`gorilla/websocket` 读写分离协程、Ping/Pong 心跳、CSWSH 跨站劫持防护（`CheckOrigin`）、重启状态对账。
   - **验收标准**：后端能通过接口启动终端会话，WebSocket 客户端连接后可交互执行命令。
 
 - [ ] **T2.3 Vue 终端组件（`xterm.js`）与多标签页并行交互**
