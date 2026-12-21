@@ -7,9 +7,9 @@
 ## 1. 当前进度快照
 
 * **当前阶段**：`Phase 0 — 项目脚手架与开发环境打通`
-* **当前待执行任务**：`T0.1 初始化仓库与双端工程骨架`
-* **当前分支**：尚未初始化 Git 仓库
-* **最近一次验证结果**：已完成本地环境探测，文档已落盘
+* **当前待执行任务**：`T0.2 前后端联调打通（Health Check + Vite Proxy）`
+* **当前分支**：`master` / 初始提交 `7292b77`（`T0.1` 骨架文件已就绪待提交）
+* **最近一次验证结果**：`T0.1` 全部通过（`go run ./cmd/loom`、`go build ./...`、`pnpm.cmd run build` 均成功）
 
 ---
 
@@ -17,17 +17,17 @@
 
 * [x] 确定项目方向：基于 **Go + Vue 3** 的轻量级多 Agent 开发环境 **Loom（Mini-ADE）**，主打 Worktree 隔离 + Web 多终端 PTY + Diff 审查 + 跨 AI 无缝 Handoff。
 * [x] 生成规范文档 `docs/SPEC.md`、`docs/TASKS.md`、`docs/HANDOFF.md`。
+* [x] 完成 `T0.1`：建立 `.gitignore`、`backend/`（Go 1.27.3, `module loom`）与 `frontend/`（Vue 3.5 + Vite 8 + TS 6 + Pinia 4 + Tailwind CSS v4）。
 
 ---
 
 ## 3. 下一步精确行动
 
-1. 执行 **`T0.1`**：
-   * 在 `D:\MyProject\Loom` 下初始化 Git 仓库并创建 `.gitignore`；
-   * 创建 `backend/` 并初始化 `go.mod`（模块名 `loom`）；
-   * 创建 `frontend/`（Vite + Vue 3 + TypeScript + Tailwind CSS + Pinia）；
-   * 指导用户亲自运行验证命令，确认双端空架子可编译、可启动。
-2. 随后进入 **`T0.2`**：打通 Go `GET /api/health` 与 Vue Vite Proxy 联调。
+1. 执行 **`T0.2`**：
+   * 后端新增 `internal/server/response.go`（统一 `data` / `error` JSON 响应工具）与 `internal/server/server.go`（挂载 `GET /api/health` 与请求日志中间件）；
+   * 修改 `backend/cmd/loom/main.go` 启动 `127.0.0.1:7788` 并通过 `signal.NotifyContext` 实现优雅关闭；
+   * 前端在 `frontend/vite.config.ts` 配置 `/api` 和 `/ws` 代理；新增 `src/types/api.ts`、`src/api/client.ts`，在 `App.vue` 调用 `/api/health` 展示连接状态。
+2. 随后进入 **`Phase 1 / T1.1`**：接入纯 Go SQLite（`modernc.org/sqlite`）建表迁移。
 
 ---
 
@@ -38,8 +38,8 @@
 * **零 CGO 原则**：数据库坚持使用纯 Go 的 `modernc.org/sqlite`，PTY 使用支持 Windows ConPTY 的 `github.com/aymanbagabas/go-pty`，禁止引入需要 GCC/CGO 的依赖。
 * **代码风格约定**：
   * 变量与函数使用标准英文，复杂逻辑用简体中文写注释；
-  * TypeScript 严禁使用 `any` 和 `@ts-ignore`；
-  * 教学式推进：每一步先讲清设计思路和关键知识点，再动手写代码与验证。
+  * TypeScript 严禁使用 `any` 和 `@ts-ignore`；另外当前 `tsconfig.app.json` 开启了 `erasableSyntaxOnly: true`（TS 6 规范），**禁止使用 TS `enum`**，统一用字符串字面量联合类型（`type Status = 'active' | 'merged'`）；
+  * 教学式推进：手把手带写模式，每一步先讲清设计思路和关键知识点，由用户亲手编写并验证，AI 负责 Review 和同步进度文档。
 
 ---
 

@@ -6,7 +6,7 @@
 
 ## Phase 0：项目脚手架与开发环境打通
 
-- [ ] **T0.1 初始化仓库与双端工程骨架**
+- [x] **T0.1 初始化仓库与双端工程骨架**
   - **目标**：初始化 Git 仓库、创建 `.gitignore`、`backend/`（`go mod init loom`）和 `frontend/`（Vite + Vue 3 + TypeScript + Tailwind CSS + Pinia）。
   - **学习重点**：Go Module 规范、标准项目布局（`cmd/` 与 `internal/`）。
   - **验收标准**：`git status` 干净；`backend/` 可执行 `go build ./...`；`frontend/` 可执行 `pnpm.cmd run dev`。

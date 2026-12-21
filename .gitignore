@@ -1,0 +1,18 @@
+# Go 后端产物与本地数据库
+backend/bin/
+*.exe
+*.db
+*.db-shm
+*.db-wal
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+
+# Loom 运行时产生的临时 Worktree
+.loom-worktrees/
+
+# 编辑器与系统杂项
+.DS_Store
+.vscode/
+.idea/
