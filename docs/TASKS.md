@@ -20,7 +20,7 @@
 
 ## Phase 1：项目管理与 Git Worktree 隔离引擎
 
-- [ ] **T1.1 SQLite 数据库层与自动建表迁移**
+- [x] **T1.1 SQLite 数据库层与自动建表迁移**
   - **目标**：引入 `modernc.org/sqlite`，实现 `internal/db` 初始化逻辑（开启 `WAL` 模式与外键约束），自动创建 `projects`、`workspaces`、`sessions` 三张表。
   - **学习重点**：`database/sql` 连接池管理、无 CGO 的 Go SQLite 实践。
   - **验收标准**：启动后端后自动生成 `~/.loom/loom.db`（或指定路径），编写单元测试验证建表成功且可重复启动不报错。

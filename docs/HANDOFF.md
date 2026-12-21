@@ -7,9 +7,9 @@
 ## 1. 当前进度快照
 
 * **当前阶段**：`Phase 1 — 项目管理与 Git Worktree 隔离引擎`
-* **当前待执行任务**：`T1.1 SQLite 数据库层与自动建表迁移`
-* **当前分支**：`master`（`T0.2` 代码已验收通过，建议先提交一次 Git）
-* **最近一次验证结果**：`T0.2` 全部通过（`go build ./...`、`pnpm.cmd run build`、`/api/health` 实际 HTTP 响应均验证通过）
+* **当前待执行任务**：`T1.2 Git 基础命令封装（internal/git）`
+* **当前分支**：`master`（`T1.1` 已完成并全部通过单元测试）
+* **最近一次验证结果**：`go test -v ./...`（`internal/db` 3/3 PASS，0.888s）、`go vet ./...`、`go build ./...` 全部通过
 
 ---
 
@@ -19,22 +19,22 @@
 * [x] 生成规范文档 `docs/SPEC.md`、`docs/TASKS.md`、`docs/HANDOFF.md`。
 * [x] 完成 `T0.1`：建立 `.gitignore`、`backend/`（Go 1.27.3, `module loom`）与 `frontend/`（Vue 3.5 + Vite 8 + TS 6 + Pinia 4 + Tailwind CSS v4）。
 * [x] 完成 `T0.2`：实现 Go 原生 HTTP 服务（`127.0.0.1:7788`、统一 JSON 信封、日志中间件、`signal.NotifyContext` 优雅关闭）与 Vue Vite Proxy + 强类型 `fetch` 封装联调。
+* [x] 完成 `T1.1`：接入纯 Go SQLite（`modernc.org/sqlite v1.64.0`），实现 `internal/db`（URI DSN + `WAL` + `foreign_keys` + `MaxOpenConns(1)` + 事务化幂等版本迁移）、3 项核心单元测试、挂载至 `cmd/loom/main.go` 优雅关闭链，并沉淀 `docs/decisions/ADR-001-zero-cgo-and-sqlite.md`。
 
 ---
 
 ## 3. 下一步精确行动
 
-1. 执行 **`T1.1`（SQLite 数据库层与自动建表迁移）**：
-   * 先与用户对齐技术方案（纯 Go `modernc.org/sqlite`、WAL 模式、外键约束、连接池设置 `MaxOpenConns(1)` 防 `SQLITE_BUSY`、Schema 迁移策略与数据库 ER 图）；
-   * 用户确认后，由 AI 引入依赖、实现 `backend/internal/db` 并编写可重复建表单元测试；
-   * 复盘核心知识点并更新文档，同时按需沉淀 `ADR-001`（零 CGO 工具链选择）。
-2. 随后进入 **`T1.2`**：`internal/git` 基础命令封装（Worktree 创建/列出/删除 + 临时仓库自动化测试）。
+1. 执行 **`T1.2`（Git 基础命令封装 `internal/git`）**：
+   * 先对齐设计方案（为何封装 `git` CLI 而非 `go-git`/`libgit2`、安全防命令注入与 `os/exec.CommandContext` 超时控制、Windows 路径规范化与分支名校验、Worktree 生命周期流程）；
+   * 确认后由 AI 实现 `internal/git` 并使用 `t.TempDir()` 在真实临时 Git 仓库上跑通 `ValidateRepo`、`DefaultBranch`、`AddWorktree`、`ListWorktrees`、`RemoveWorktree` 集成测试。
+2. 随后进入 **`T1.3`**：`internal/store` + 跨资源编排（Worktree 创建与写库失败补偿回滚）+ Project/Workspace REST API。
 
 ---
 
 ## 4. 环境备忘与已确认决策（避免踩坑）
 
-* **本机环境**：Windows (`windows/amd64`) | Go `1.27.3` | Node `v24.12.0` | Git `2.48.1` | `pnpm` 已安装。
+* **本机环境**：Windows (`windows/amd64`) | Go `1.27.3`（`CGO_ENABLED=0`，`GOPATH=D:\go`，`GOMODCACHE=D:\go\pkg\mod`）| Node `v24.12.0` | Git `2.48.1` | `pnpm` 已安装。
 * **Windows PowerShell 注意事项**：直接运行 `npm` 或 `pnpm` 时可能触发 PowerShell 脚本执行策略拦截（`AuthorizationManager check failed`），遇到时统一改用 **`pnpm.cmd`** 或 **`npm.cmd`**。
 * **零 CGO 原则**：数据库坚持使用纯 Go 的 `modernc.org/sqlite`，PTY 使用支持 Windows ConPTY 的 `github.com/aymanbagabas/go-pty`，禁止引入需要 GCC/CGO 的依赖。
 * **代码风格约定**：
