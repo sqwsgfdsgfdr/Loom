@@ -7,9 +7,9 @@
 ## 1. 当前进度快照
 
 * **当前阶段**：`Phase 1 — 项目管理与 Git Worktree 隔离引擎`
-* **当前待执行任务**：`T1.2 Git 基础命令封装（internal/git）`
-* **当前分支**：`master`（`T1.1` 已完成并全部通过单元测试）
-* **最近一次验证结果**：`go test -v ./...`（`internal/db` 3/3 PASS，0.888s）、`go vet ./...`、`go build ./...` 全部通过
+* **当前待执行任务**：`T1.3 Project 与 Workspace 编排及后端 REST API`
+* **当前分支**：`master`（`T1.2` 已完成并全部通过真实 Git 仓库集成测试）
+* **最近一次验证结果**：`go test -v ./...`（`internal/db` 3/3 PASS、`internal/git` 3/3 PASS）、`go vet ./...`、`go build ./...` 全部通过
 
 ---
 
@@ -20,15 +20,16 @@
 * [x] 完成 `T0.1`：建立 `.gitignore`、`backend/`（Go 1.27.3, `module loom`）与 `frontend/`（Vue 3.5 + Vite 8 + TS 6 + Pinia 4 + Tailwind CSS v4）。
 * [x] 完成 `T0.2`：实现 Go 原生 HTTP 服务（`127.0.0.1:7788`、统一 JSON 信封、日志中间件、`signal.NotifyContext` 优雅关闭）与 Vue Vite Proxy + 强类型 `fetch` 封装联调。
 * [x] 完成 `T1.1`：接入纯 Go SQLite（`modernc.org/sqlite v1.64.0`），实现 `internal/db`（URI DSN + `WAL` + `foreign_keys` + `MaxOpenConns(1)` + 事务化幂等版本迁移）、3 项核心单元测试、挂载至 `cmd/loom/main.go` 优雅关闭链，并沉淀 `docs/decisions/ADR-001-zero-cgo-and-sqlite.md`。
+* [x] 完成 `T1.2`：实现 `internal/git`（安全无 Shell 命令执行器、防参数注入分支校验、`.git/info/exclude` 局部忽略、`ValidateRepo`、`DefaultBranch`、`AddWorktree`、`ListWorktrees`、`RemoveWorktree`、`DeleteBranch`、`PruneWorktrees`）、真实临时仓库集成测试，并沉淀 `docs/decisions/ADR-002-git-worktree-and-cli.md`。
 
 ---
 
 ## 3. 下一步精确行动
 
-1. 执行 **`T1.2`（Git 基础命令封装 `internal/git`）**：
-   * 先对齐设计方案（为何封装 `git` CLI 而非 `go-git`/`libgit2`、安全防命令注入与 `os/exec.CommandContext` 超时控制、Windows 路径规范化与分支名校验、Worktree 生命周期流程）；
-   * 确认后由 AI 实现 `internal/git` 并使用 `t.TempDir()` 在真实临时 Git 仓库上跑通 `ValidateRepo`、`DefaultBranch`、`AddWorktree`、`ListWorktrees`、`RemoveWorktree` 集成测试。
-2. 随后进入 **`T1.3`**：`internal/store` + 跨资源编排（Worktree 创建与写库失败补偿回滚）+ Project/Workspace REST API。
+1. 执行 **`T1.3`（Project 与 Workspace 编排及后端 REST API）**：
+   * 先对齐设计方案（`internal/model` 领域模型、`internal/store` 数据访问层、`internal/service` 跨资源编排层：新建 Workspace 先建磁盘 Worktree 再写 SQLite，写库失败如何补偿清理目录与分支；删除 Workspace 的安全策略与 `force` 选项；HTTP 错误码映射表）；
+   * 确认后由 AI 实现 `model` / `store` / `service` / `server` 对应接口并编写端到端 `httptest` 集成测试。
+2. 随后进入 **`T1.4`**：Vue 三栏主布局骨架 + 左侧项目与 Worktree 任务管理 UI。
 
 ---
 

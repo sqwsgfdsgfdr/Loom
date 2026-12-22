@@ -25,7 +25,7 @@
   - **学习重点**：`database/sql` 连接池管理、无 CGO 的 Go SQLite 实践。
   - **验收标准**：启动后端后自动生成 `~/.loom/loom.db`（或指定路径），编写单元测试验证建表成功且可重复启动不报错。
 
-- [ ] **T1.2 Git 基础命令封装（`internal/git`）**
+- [x] **T1.2 Git 基础命令封装（`internal/git`）**
   - **目标**：封装 `ValidateRepo`（校验目录是否为 Git 仓库）、`DefaultBranch`（识别 main/master）、`AddWorktree`、`RemoveWorktree`、`ListWorktrees`。
   - **学习重点**：`os/exec.CommandContext`、超时控制、Windows 路径规范化（`filepath.Clean`）、错误输出捕获。
   - **验收标准**：通过 `go test ./internal/git/...` 在临时目录自动创建测试 Git 仓库，完成 Worktree 创建、列出与删除全流程测试。
