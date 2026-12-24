@@ -5,12 +5,15 @@ import (
 	"net/http"
 	"runtime"
 	"time"
+
+	"loom/internal/service"
 )
 
 const Version = "0.1.0-dev"
 
 type Server struct {
 	mux *http.ServeMux
+	svc *service.Manager
 }
 
 type healthResponse struct {
@@ -21,9 +24,10 @@ type healthResponse struct {
 	GoVersion string `json:"goVersion"`
 }
 
-func New() *Server {
+func New(svc *service.Manager) *Server {
 	s := &Server{
 		mux: http.NewServeMux(),
+		svc: svc,
 	}
 	s.registerRoutes()
 	return s
@@ -31,6 +35,16 @@ func New() *Server {
 
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
+
+	// 项目管理
+	s.mux.HandleFunc("GET /api/projects", s.handleListProjects)
+	s.mux.HandleFunc("POST /api/projects", s.handleImportProject)
+	s.mux.HandleFunc("DELETE /api/projects/{id}", s.handleDeleteProject)
+
+	// Workspace (Worktree) 管理
+	s.mux.HandleFunc("GET /api/projects/{id}/workspaces", s.handleListWorkspaces)
+	s.mux.HandleFunc("POST /api/projects/{id}/workspaces", s.handleCreateWorkspace)
+	s.mux.HandleFunc("DELETE /api/workspaces/{id}", s.handleDeleteWorkspace)
 }
 
 // Handler 返回挂载了通用中间件的根路由处理器

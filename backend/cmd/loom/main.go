@@ -13,6 +13,8 @@ import (
 
 	"loom/internal/db"
 	"loom/internal/server"
+	"loom/internal/service"
+	"loom/internal/store"
 )
 
 func main() {
@@ -49,7 +51,9 @@ func run(ctx context.Context) error {
 	}()
 	log.Printf("SQLite database ready at %s", dbPath)
 
-	srv := server.New()
+	st := store.New(database)
+	svc := service.New(st)
+	srv := server.New(svc)
 	httpServer := &http.Server{
 		Addr:              "127.0.0.1:7788",
 		Handler:           srv.Handler(),

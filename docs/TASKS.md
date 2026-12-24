@@ -30,7 +30,7 @@
   - **学习重点**：`os/exec.CommandContext`、超时控制、Windows 路径规范化（`filepath.Clean`）、错误输出捕获。
   - **验收标准**：通过 `go test ./internal/git/...` 在临时目录自动创建测试 Git 仓库，完成 Worktree 创建、列出与删除全流程测试。
 
-- [ ] **T1.3 Project 与 Workspace 编排及后端 REST API**
+- [x] **T1.3 Project 与 Workspace 编排及后端 REST API**
   - **目标**：实现 `internal/store`、跨资源编排层与 `internal/server` 对应接口：项目的增删查、Workspace 的增删查（新建 Workspace 时先创建磁盘 `git worktree` 再写库，写库失败时补偿清理目录；删除时安全清理 worktree 与记录）。
   - **学习重点**：分层架构（Handler -> Service/编排 -> Store & Git）、跨系统一致性与失败补偿回滚、错误码统一处理。
   - **验收标准**：通过 `curl` 或测试脚本能成功导入一个真实本地 Git 仓库，创建/删除 Worktree，且磁盘上实际出现和消失对应的 worktree 目录与分支。
