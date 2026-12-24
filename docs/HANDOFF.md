@@ -6,10 +6,10 @@
 
 ## 1. 当前进度快照
 
-* **当前阶段**：`Phase 1 — 项目管理与 Git Worktree 隔离引擎`
-* **当前待执行任务**：`T1.4 Vue 左侧边栏：项目与 Worktree 任务管理 UI`
-* **当前分支**：`master`（`T1.3` 已完成并全部通过全链路 `httptest` 集成测试）
-* **最近一次验证结果**：`go test -v ./...`（`internal/db` 3/3、`internal/git` 3/3、`internal/server` 2/2 全部 PASS）、`go vet ./...`、`go build ./...` 均通过
+* **当前阶段**：`Phase 2 — PTY 伪终端引擎与 WebSocket 实时流（核心里程碑）`
+* **当前待执行任务**：`T2.1 环形输出缓冲区（RingBuffer）与 PTY 会话管理器`
+* **当前分支**：`master`（**Phase 0 与 Phase 1 全部完工**，建议先提交 `T1.4`）
+* **最近一次验证结果**：前端 `pnpm.cmd run build`（`vue-tsc -b && vite build`）0 报错通过；后端全量 8/8 测试与 `go vet`/`go build` 均通过
 
 ---
 
@@ -22,17 +22,16 @@
 * [x] 完成 `T1.1`：接入纯 Go SQLite（`modernc.org/sqlite v1.64.0`），实现 `internal/db`（URI DSN + `WAL` + `foreign_keys` + `MaxOpenConns(1)` + 事务化幂等版本迁移）、3 项核心单元测试、挂载至 `cmd/loom/main.go` 优雅关闭链，并沉淀 `docs/decisions/ADR-001-zero-cgo-and-sqlite.md`。
 * [x] 完成 `T1.2`：实现 `internal/git`（安全无 Shell 命令执行器、防参数注入分支校验、`.git/info/exclude` 局部忽略、`ValidateRepo`、`DefaultBranch`、`AddWorktree`、`ListWorktrees`、`RemoveWorktree`、`DeleteBranch`、`PruneWorktrees`）、真实临时仓库集成测试，并沉淀 `docs/decisions/ADR-002-git-worktree-and-cli.md`。
 * [x] 完成 `T1.3`：建立三层架构 `internal/model`、`internal/store`、`internal/service`（含新建 Worktree 写库失败补偿回滚、删除脏工作区拦截与僵尸目录自愈）与 `internal/server` 6 个 REST 接口，补齐 `httptest` 全链路集成测试，并沉淀 `docs/decisions/ADR-003-cross-resource-consistency.md`。
+* [x] 完成 `T1.4`（**Phase 1 完工**）：搭建 Vue 3 三栏 ADE 主布局、Pinia `useWorkspaceStore`（带 `localStorage` 选中记忆）、导入本地仓库 / 新建 Worktree / `WORKTREE_DIRTY` 二次确认强删弹窗，并沉淀初版 `docs/ARCHITECTURE.md`。
 
 ---
 
 ## 3. 下一步精确行动
 
-1. 执行 **`T1.4`（Vue 左侧边栏：项目与 Worktree 任务管理 UI）**：
-   * 搭好三栏 ADE 主布局骨架（左侧项目与任务树、中间终端占位区、右侧变更审查占位区）；
-   * 前端新增强类型 API（`projects` / `workspaces`）与 Pinia Store；
-   * 实现“导入本地 Git 仓库”、“折叠/展开项目”、“新建 Worktree 任务（任务名+目标）”、“删除任务（遇到 `409 WORKTREE_DIRTY` 时弹出二次确认强制删除）”完整闭环；
-   * 完成后即标志着 **Phase 1 全部完工**，可同步创建初版 `docs/ARCHITECTURE.md`。
-2. 随后进入 **`Phase 2 / T2.1`**：核心重头戏 —— `internal/pty` 并发引擎（`RingBuffer` + `go-pty` Windows ConPTY + 扇出广播）。
+1. 执行 **`Phase 2 / T2.1`（环形输出缓冲区 RingBuffer 与 PTY 会话管理器）**——全项目 Go 并发含金量最高的一关：
+   * 先用「大白话比喻 + 并发模型图 + 核心伪代码」向用户对齐方案：固定 256KB `RingBuffer` 原理、`github.com/aymanbagabas/go-pty`（Windows ConPTY）抽象、`readLoop` 扇出广播 + 慢消费者保护、`Subscribe()` 原子写锁防漏字节、`Manager.CloseAll()` 进程清理；
+   * 确认后由 AI 引入 `go-pty`（若遇 Windows 网络代理问题提示用户在本地终端执行 `go get`）、实现 `internal/pty` 并跑通真实 Windows 命令行子进程测试，沉淀 `ADR-004` 与 `docs/learning/` 并发专题笔记。
+2. 随后进入 **`T2.2`**：Agent 预设、启动孤儿会话对账（Startup Reconciliation）、带严格 `CheckOrigin` 防 CSWSH 的 WebSocket 终端通道。
 
 ---
 
@@ -44,7 +43,7 @@
 * **代码风格约定**：
   * 变量与函数使用标准英文，复杂逻辑用简体中文写注释；
   * TypeScript 严禁使用 `any` 和 `@ts-ignore`；另外当前 `tsconfig.app.json` 开启了 `erasableSyntaxOnly: true`（TS 6 规范），**禁止使用 TS `enum`**，统一用字符串字面量联合类型（`type Status = 'active' | 'merged'`）；
-  * **协作与学习模式（已更新）**：**AI 主导代码实现 + 用户主导技术理解与架构决策**。讲解风格坚持 **「大白话比喻 + 必要架构图」**（初学者友好视角，少堆黑话）。每个重要任务按「1. 方案对比 + 图/伪代码 + A/B/C 分级对齐 → 2. AI 落地代码与测试 → 3. 架构复盘 + 核心代码导读 + 思考题 → 4. 按需沉淀 `ARCHITECTURE.md` / `decisions/ADR-*.md` / `learning/*.md`」推进。
+  * **协作与学习模式（已更新）**：**AI 主导代码实现 + 用户主导技术理解与架构决策**。讲解风格坚持 **「大白话比喻 + 必要架构图」**（初学者友好视角，少堆黑话）；提供给用户的 **Git Commit 信息一律使用中文**。每个重要任务按「1. 方案对比 + 图/伪代码 + A/B/C 分级对齐 → 2. AI 落地代码与测试 → 3. 架构复盘 + 核心代码导读 + 思考题 → 4. 按需沉淀 `ARCHITECTURE.md` / `decisions/ADR-*.md` / `learning/*.md`」推进。
 
 ---
 
