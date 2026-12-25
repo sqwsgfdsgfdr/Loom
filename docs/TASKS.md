@@ -44,7 +44,7 @@
 
 ## Phase 2：PTY 伪终端引擎与 WebSocket 实时流（核心里程碑）
 
-- [ ] **T2.1 环形输出缓冲区（RingBuffer）与 PTY 会话管理器**
+- [x] **T2.1 环形输出缓冲区（RingBuffer）与 PTY 会话管理器**
   - **目标**：实现 `internal/pty`：
     1. 并发安全的 `RingBuffer`（默认缓存最近 256KB 终端输出，用于前端刷新/重连回放）；
     2. 基于 `github.com/aymanbagabas/go-pty` 封装 `Session`（在指定 Worktree 目录启动子进程、支持 `Write` / `Resize` / `Kill` / 广播输出给多个订阅者）；
